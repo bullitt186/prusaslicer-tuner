@@ -28,6 +28,7 @@ jobs:
             --lockfile=uv.lock:kg.py.lock
             --lockfile=uv.lock:server.py.lock
             --lockfile=uv.lock:test_kg.py.lock
+            --lockfile=uv.lock:test_server.py.lock
             --lockfile=requirements.txt:requirements-dev.txt
 
   mutation:
