@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- The MCP server runs on the MCP Python SDK 2.x (`mcp>=2.3,<3`, was 1.x). The tools and their
+  answers are unchanged. Parallel tool calls no longer mix the output of profile commands.
+
+### Upgrade notes
+
+- `uv run server.py` picks up the new SDK by itself. If you start `server.py` with your own Python
+  environment instead, install `mcp>=2.3,<3` there.
+
 ### Contributors
 
 - The repo-kit CI standard is complete: CI lints and formats the Python scripts with Ruff and

@@ -172,7 +172,7 @@ their own printers. See `README.md`.
 | `prusaslicer_defaults.ini`, `prusaslicer_keys.json` | PrusaSlicer built-in defaults and the key list derived from them |
 | `research/` | per-source reports (`research/raw/`), coverage and mapping tables; not knowledge |
 | `test_prints/` | `fetch.sh` downloads calibration STLs; the STLs are not committed |
-| `test_kg.py`, `test_profiles.py` | tests |
+| `test_kg.py`, `test_profiles.py`, `test_server.py` | tests (`test_server.py`: `uv run --locked test_server.py` starts the MCP server and calls its tools) |
 | `.githooks/` | privacy gate, knowledge check and viewer rebuild hooks |
 
 ### Commands
