@@ -1,19 +1,23 @@
-"""Start server.py over stdio as an MCP client would and check its tool surface.
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mcp>=2.3,<3"]
+# ///
+"""Run: uv run test_server.py — starts server.py over stdio as an MCP client would and checks its tools.
 
-Run: uv run --no-project --with-requirements requirements-dev.txt -- pytest tests/test_server.py
 Expected tool names and hints come from SKILL.md and the README (set_profile is the only tool that
 writes); profile values follow the `[user]` source tag documented in SKILL.md.
 """
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import anyio
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 TOOLS = {
     "list_profiles",
     "show_profile",
@@ -41,7 +45,7 @@ async def session_check(data_dir):
         for name, t in tools.items():
             assert t.annotations is not None
             assert t.annotations.read_only_hint is (name != "set_profile"), name
-        assert tools["set_profile"].annotations.destructive_hint is True
+            assert t.annotations.destructive_hint is (True if name == "set_profile" else None), name
 
         shown = text(await s.call_tool("show_profile", {"type": "print", "name": "Test", "grep": "^layer_height$"}))
         assert shown == "layer_height = 0.2    [user]", shown
@@ -65,7 +69,8 @@ async def session_check(data_dir):
         assert outs == [shown] * 8, outs
 
 
-def test_server_tools(tmp_path):
-    (tmp_path / "print").mkdir()
-    (tmp_path / "print" / "Test.ini").write_text("layer_height = 0.2\n", encoding="utf-8")
-    anyio.run(session_check, tmp_path)
+with tempfile.TemporaryDirectory() as tmp:
+    (Path(tmp) / "print").mkdir()
+    (Path(tmp) / "print" / "Test.ini").write_text("layer_height = 0.2\n", encoding="utf-8")
+    anyio.run(session_check, Path(tmp))
+print("ok")
