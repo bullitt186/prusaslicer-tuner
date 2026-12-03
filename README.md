@@ -37,7 +37,7 @@ Enable the hooks once: `git config core.hooksPath .githooks`. They run `kg.py ch
 
 **Optional privacy gate:** list regexes for your private hostnames and names in `~/.config/prusaslicer-tuner/private-patterns.txt` (or `$PRUSASLICER_TUNER_PRIVATE_PATTERNS`), and the pre-commit hook will refuse commits that add matching lines.
 
-Tests: `python3 test_profiles.py` and `uv run test_kg.py`.
+Tests: `python3 test_profiles.py`, `uv run test_kg.py` and `uv run test_server.py`.
 
 ## License and attribution
 

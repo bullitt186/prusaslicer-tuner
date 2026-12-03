@@ -180,8 +180,8 @@ their own printers. See `README.md`.
 | Task | Command |
 |---|---|
 | Install / set up | Python 3.10+ and [uv](https://docs.astral.sh/uv/); once per clone `git config core.hooksPath .githooks` |
-| Fast check (before every commit, also the stop hook) | `uv run --locked kg.py check && uv run --locked test_kg.py && python3 test_profiles.py && scripts/lint.sh` (`scripts/lint.sh`: `ruff check`, `ruff format --check`, `mypy`) |
-| Full check (before every pull request; what CI `knowledge-graph` runs) | `uv run --locked kg.py check && uv run --locked kg.py fix -q && git diff --exit-code -- knowledge && uv run --locked test_kg.py && python3 test_profiles.py && scripts/lint.sh` |
+| Fast check (before every commit, also the stop hook) | `uv run --locked kg.py check && uv run --locked test_kg.py && python3 test_profiles.py && uv run --locked test_server.py && scripts/lint.sh` (`scripts/lint.sh`: `ruff check`, `ruff format --check`, `mypy`) |
+| Full check (before every pull request; what CI `knowledge-graph` runs) | `uv run --locked kg.py check && uv run --locked kg.py fix -q && git diff --exit-code -- knowledge && uv run --locked test_kg.py && python3 test_profiles.py && uv run --locked test_server.py && scripts/lint.sh` |
 | Mutation testing of changed code | `scripts/mutate.sh` (mutmut on `kg.py`/`profiles.py` when changed against `origin/main`; `--results` lists survivors; weekly in `scheduled.yml`) |
 
 Lint, format and type check: Ruff (`ruff.toml`) and mypy (`mypy.ini`, strict except that

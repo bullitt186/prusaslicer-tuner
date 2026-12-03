@@ -21,6 +21,7 @@ jobs:
         run: |
           uv run --locked test_kg.py
           python3 test_profiles.py
+          uv run --locked test_server.py
 
   lint:
     name: lint, format and type check

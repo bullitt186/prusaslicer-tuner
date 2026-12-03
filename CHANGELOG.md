@@ -17,6 +17,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Contributors
 
+- CI, the fast check and the stop hook run `test_server.py` (MCP server tools over stdio), and the
+  weekly vulnerability scan covers `test_server.py.lock` ([#20](https://github.com/bullitt186/prusaslicer-tuner/issues/20)).
 - The repo-kit CI standard is complete: CI lints and formats the Python scripts with Ruff and
   type-checks them with mypy; the scripts' dependencies are pinned in `*.py.lock` files (`uv run`
   uses them); a weekly workflow scans those locks for known vulnerabilities and runs mutation
