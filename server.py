@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["mcp>=1.2,<2"]  # ponytail: v1 FastMCP API; port to mcp 2.x MCPServer when v1 stops getting fixes
+# dependencies = ["mcp>=2.3,<3"]
 # ///
 """MCP server exposing profiles.py + the knowledge library. Run: uv run server.py"""
 
@@ -8,11 +8,12 @@ import contextlib
 import io
 import json
 import re
+import threading
 import unicodedata
 from pathlib import Path
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 import profiles
@@ -27,13 +28,16 @@ INSTRUCTIONS = (
     + (HERE / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
 )
 
-mcp = FastMCP("prusaslicer-tuner", instructions=INSTRUCTIONS)
+mcp = MCPServer("prusaslicer-tuner", instructions=INSTRUCTIONS)
+
+
+_CLI_LOCK = threading.Lock()  # mcp 2 runs sync tools on worker threads; redirect_stdout is process-wide
 
 
 def _cli(*argv):
     """Run a profiles.py command, return its output; errors come back as text, not exceptions."""
     out = io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+    with _CLI_LOCK, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:
             profiles.main(list(argv))
         except SystemExit as e:
@@ -42,13 +46,13 @@ def _cli(*argv):
     return out.getvalue().strip() or "(no output)"
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def list_profiles() -> str:
     """List user profiles by type plus the currently active presets."""
     return _cli("list")
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def show_profile(type: str, name: str, grep: str = "", overrides_only: bool = False) -> str:
     """Effective values of a profile (user or vendor preset) after resolving inheritance.
     Each line: key = value [source], source = user | Vendor:Section | default.
@@ -57,13 +61,13 @@ def show_profile(type: str, name: str, grep: str = "", overrides_only: bool = Fa
     return _cli(*argv)
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def diff_profiles(type: str, a: str, b: str, grep: str = "") -> str:
     """Keys whose effective values differ between two profiles of the same type."""
     return _cli("diff", type, a, b, *(["--grep", grep] if grep else []))
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True))
 def set_profile(type: str, name: str, changes: dict[str, str], copy_as: str = "") -> str:
     """Change profile keys. ONLY call after the user explicitly approved the exact changes
     and chose in-place vs copy. In place: original is backed up first. copy_as: write a new
@@ -90,7 +94,7 @@ def _norm(s):
     return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def lookup(term: str) -> str:
     """Find knowledge-graph concepts by name or synonym (English or German, e.g. "Fädenziehen",
     "ghosting", "elephant foot", "retract_length"). Returns `id [type] label`. Next: card(id)."""
@@ -136,7 +140,7 @@ def _q(e):
     return s + "".join(f" {x['key']}{_ARROW.get(x.get('direction'), '')}" for x in e.get("sets", []))
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def card(id: str) -> str:
     """Compact concept card from the knowledge graph: labels, definition, check, and typed relations
     with qualifiers (rank, evidence A-D, when, sets key↑/↓) in both directions — without the article body.
@@ -183,7 +187,7 @@ def card(id: str) -> str:
     return "\n".join(out)
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def read_knowledge(path: str = "index.md") -> str:
     """Read a doc from the 3D-printing knowledge library (OKF). Start with index.md,
     then e.g. defects/stringing.md, tuning/retraction.md, materials/petg.md."""
@@ -195,7 +199,7 @@ def read_knowledge(path: str = "index.md") -> str:
     return f.read_text(encoding="utf-8")
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def test_prints(match: str = "") -> str:
     """List calibration test-print files (STL) with absolute paths, filtered by a substring of the path,
     e.g. "First_Layer_Patch-0.25", "EM_Cube-0.95", "square_tower". When and how to use them: the
