@@ -2,7 +2,7 @@
 # the PEP 723 header and the *.py.lock files). Exact versions; Dependabot (pip) proposes updates.
 # pyyaml, mcp and anyio match the script locks, for mypy and mutation testing.
 ruff==0.17.8
-mypy==2.4.1
+mypy==2.5.0
 types-PyYAML==6.0.12.20261226
 pytest==9.2.0
 mutmut==3.10.0
